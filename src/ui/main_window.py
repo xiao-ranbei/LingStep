@@ -1,3 +1,5 @@
+import asyncio
+
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QTabWidget,
     QLabel, QLineEdit, QSpinBox, QCheckBox, QPushButton,
@@ -17,7 +19,7 @@ class MainWindow(QWidget):
 
     def _setup_ui(self):
         self.setWindowTitle("LingStep 设置")
-        self.setFixedSize(480, 440)
+        self.setFixedSize(480, 520)
         self.setStyleSheet("""
             QWidget {
                 background: #1e1e2e;
@@ -122,6 +124,25 @@ class MainWindow(QWidget):
         self._ds_timeout.setRange(10, 300)
         ds_form.addRow("超时(秒):", self._ds_timeout)
 
+        # DeepSeek test row
+        ds_test_row = QHBoxLayout()
+        self._ds_test_btn = QPushButton("测试连接")
+        self._ds_test_btn.setFixedSize(80, 26)
+        self._ds_test_btn.setStyleSheet("""
+            QPushButton {
+                background: #45475a; color: #cdd6f4; border: none;
+                border-radius: 4px; font-size: 11px; font-weight: normal;
+            }
+            QPushButton:hover { background: #89b4fa; color: #11111b; }
+        """)
+        self._ds_test_btn.clicked.connect(self._test_deepseek)
+        ds_test_row.addWidget(self._ds_test_btn)
+        self._ds_status = QLabel("")
+        self._ds_status.setStyleSheet("color: #6c7086; font-size: 11px; background: transparent;")
+        ds_test_row.addWidget(self._ds_status)
+        ds_test_row.addStretch()
+        ds_form.addRow("", ds_test_row)
+
         layout.addWidget(ds_group)
 
         # Local LLM group
@@ -137,6 +158,25 @@ class MainWindow(QWidget):
         self._local_timeout = QSpinBox()
         self._local_timeout.setRange(10, 120)
         local_form.addRow("超时(秒):", self._local_timeout)
+
+        # Local LLM test row
+        local_test_row = QHBoxLayout()
+        self._local_test_btn = QPushButton("测试连接")
+        self._local_test_btn.setFixedSize(80, 26)
+        self._local_test_btn.setStyleSheet("""
+            QPushButton {
+                background: #45475a; color: #cdd6f4; border: none;
+                border-radius: 4px; font-size: 11px; font-weight: normal;
+            }
+            QPushButton:hover { background: #89b4fa; color: #11111b; }
+        """)
+        self._local_test_btn.clicked.connect(self._test_local)
+        local_test_row.addWidget(self._local_test_btn)
+        self._local_status = QLabel("")
+        self._local_status.setStyleSheet("color: #6c7086; font-size: 11px; background: transparent;")
+        local_test_row.addWidget(self._local_status)
+        local_test_row.addStretch()
+        local_form.addRow("", local_test_row)
 
         layout.addWidget(local_group)
 
@@ -234,3 +274,65 @@ class MainWindow(QWidget):
 
         self._config.save()
         self.hide()
+
+    # ── AI connection tests ────────────────────────────────────────────
+
+    def _test_deepseek(self):
+        self._ds_test_btn.setEnabled(False)
+        self._ds_test_btn.setText("...")
+        self._ds_status.setText("测试中...")
+        self._ds_status.setStyleSheet("color: #f9e2af; font-size: 11px; background: transparent;")
+        asyncio.ensure_future(self._run_deepseek_test())
+
+    async def _run_deepseek_test(self):
+        from src.ai.deepseek_client import DeepSeekClient
+        try:
+            client = DeepSeekClient(
+                api_key=self._ds_key.text(),
+                model=self._ds_model.text() or "deepseek-chat",
+                timeout=self._ds_timeout.value(),
+            )
+            ok = await client.health_check()
+            await client.close()
+            if ok:
+                self._ds_status.setText("✓ 连接成功")
+                self._ds_status.setStyleSheet("color: #a6e3a1; font-size: 11px; background: transparent;")
+            else:
+                self._ds_status.setText("✗ 连接失败 — 请检查 API Key")
+                self._ds_status.setStyleSheet("color: #f38ba8; font-size: 11px; background: transparent;")
+        except Exception as e:
+            self._ds_status.setText(f"✗ 错误: {e}")
+            self._ds_status.setStyleSheet("color: #f38ba8; font-size: 11px; background: transparent;")
+        finally:
+            self._ds_test_btn.setEnabled(True)
+            self._ds_test_btn.setText("测试连接")
+
+    def _test_local(self):
+        self._local_test_btn.setEnabled(False)
+        self._local_test_btn.setText("...")
+        self._local_status.setText("测试中...")
+        self._local_status.setStyleSheet("color: #f9e2af; font-size: 11px; background: transparent;")
+        asyncio.ensure_future(self._run_local_test())
+
+    async def _run_local_test(self):
+        from src.ai.local_client import LocalLLMClient
+        try:
+            client = LocalLLMClient(
+                base_url=self._local_url.text(),
+                model=self._local_model.text() or "qwen2.5:7b",
+                timeout=self._local_timeout.value(),
+            )
+            ok = await client.health_check()
+            await client.close()
+            if ok:
+                self._local_status.setText("✓ 连接成功")
+                self._local_status.setStyleSheet("color: #a6e3a1; font-size: 11px; background: transparent;")
+            else:
+                self._local_status.setText("✗ 连接失败 — 请检查 Ollama 是否运行")
+                self._local_status.setStyleSheet("color: #f38ba8; font-size: 11px; background: transparent;")
+        except Exception as e:
+            self._local_status.setText(f"✗ 错误: {e}")
+            self._local_status.setStyleSheet("color: #f38ba8; font-size: 11px; background: transparent;")
+        finally:
+            self._local_test_btn.setEnabled(True)
+            self._local_test_btn.setText("测试连接")

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+*.whl
+
+# Virtualenv
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Nuitka build
+*.build/
+*.dist/
+
+# PyInstaller
+*.spec
+
+# Config (user-specific)
+~/.lingstep/
+
+# Env
+.env
+.env.local
+
+# Logs
+*.log
+logs/

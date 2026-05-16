@@ -69,13 +69,6 @@ class ResultDisplay(QWidget):
             orig.setTextFormat(Qt.TextFormat.RichText)
             layout.addWidget(orig)
 
-        if result.furigana:
-            furi = QLabel(f"<span style='color:#6c7086;'>注音:</span> "
-                          f"<span style='color:#f9e2af;font-size:13px;'>{result.furigana}</span>")
-            furi.setWordWrap(True)
-            furi.setTextFormat(Qt.TextFormat.RichText)
-            layout.addWidget(furi)
-
         if result.translation:
             trans = QLabel(f"<span style='color:#6c7086;'>译文:</span> "
                            f"<span style='color:#a6e3a1;font-size:14px;'>{result.translation}</span>")

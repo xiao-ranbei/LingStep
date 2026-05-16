@@ -40,7 +40,7 @@ class FloatingWindow(QWidget):
             | Qt.WindowType.WindowStaysOnTopHint
             | Qt.WindowType.Tool
         )
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
 
     def _setup_ui(self):
@@ -50,7 +50,7 @@ class FloatingWindow(QWidget):
             FloatingWindow {
                 background: #11111b;
                 border: 1px solid #45475a;
-                border-radius: 12px;
+                border-radius: 16px;
             }
         """)
 
@@ -65,7 +65,7 @@ class FloatingWindow(QWidget):
         self._title_bar.setStyleSheet("""
             QFrame {
                 background: #181825;
-                border-radius: 10px;
+                border-radius: 14px;
                 border: none;
             }
         """)

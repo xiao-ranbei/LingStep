@@ -26,7 +26,7 @@ DEFAULT_CONFIG = {
         "fallback_enabled": True,
     },
     "app": {
-        "poll_interval_ms": 500,
+        "poll_interval_ms": 5000,
         "max_text_length": 10000,
         "min_text_length": 3,
         "window_width": 420,
