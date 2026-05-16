@@ -1,0 +1,32 @@
+{
+  "deepseek": {
+    "enabled": true,
+    "base_url": "https://api.deepseek.com",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "timeout": 60,
+    "max_tokens": 2048
+  },
+  "local": {
+    "enabled": true,
+    "base_url": "http://localhost:11434/v1",
+    "api_key": "not-needed",
+    "model": "qwen2.5:7b",
+    "timeout": 30,
+    "max_tokens": 1024
+  },
+  "routing": {
+    "translation": "deepseek",
+    "grammar_check": "local",
+    "fallback_enabled": true
+  },
+  "app": {
+    "poll_interval_ms": 500,
+    "max_text_length": 10000,
+    "min_text_length": 3,
+    "window_width": 420,
+    "window_height": 320,
+    "always_on_top": true,
+    "start_minimized": false
+  }
+}

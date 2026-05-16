@@ -1,0 +1,15 @@
+# Core
+pyside6>=6.5.0
+qasync>=0.27.0
+httpx>=0.25.0
+langdetect>=1.0.9
+pyperclip>=1.8.2
+python-dotenv>=1.0.0
+
+# Platform
+pywin32>=306; platform_system == 'Windows'
+pyobjc>=10.0; platform_system == 'Darwin'
+
+# AI / retry
+tenacity>=8.2.0
+# pycld3>=0.22  # Optional: high-accuracy short-text detection (needs protoc compiler)
